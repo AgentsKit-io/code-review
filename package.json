@@ -163,14 +163,19 @@
     "@agentskit/doc-bridge": "^2.5.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.4",
+    "@biomejs/biome": "2.6.11",
     "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.0.3",
     "@types/json-schema": "^7.0.15",
     "@types/node": "^22.20.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "@agentskit/doc-bridge": {
+      "semver": "7.8.6"
+    }
   }
 }

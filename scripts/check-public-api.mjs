@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { toPosix } from '@agentskit/cross-platform/pure'
-import { API, SymbolFlags } from 'typescript/unstable/sync'
+import { API, SymbolFlags } from 'typescript/sync'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const manifestPath = path.join(root, 'package.json')
@@ -86,8 +86,8 @@ for (const [subpath, entry] of Object.entries(entries).sort(([a], [b]) => compar
 }
 
 const api = new API({ cwd: root })
-const snapshotHandle = api.updateSnapshot({ openProjects: [path.join(root, 'tsconfig.build.json')] })
-const project = snapshotHandle.getProject(path.join(root, 'tsconfig.build.json'))
+const snapshotHandle = api.createSnapshot({ openProjects: [path.join(root, 'tsconfig.build.json')] })
+const project = snapshotHandle.getConfiguredProject(path.join(root, 'tsconfig.build.json'))
 if (!project) throw new Error('unable to load TypeScript project')
 const program = project.program
 const checker = project.checker
