@@ -220,7 +220,7 @@
           "docs/OPERATIONS.md",
           "test/cli-smoke.test.mjs"
         ],
-        "sourceHash": "sha256:4dca97c8fdbcf684d92189d7b3a381edaa6a6615ede02753ab8ffec0898ef98f"
+        "sourceHash": "sha256:2e8611111b3217718616512fdeb0e527e71551c5e9c8b156a98ac51b0d155843"
       },
       "exceptions": []
     }

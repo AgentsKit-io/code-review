@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.33.0
+
+### Minor Changes
+
+- [#374](https://github.com/AgentsKit-io/code-review/pull/374) [`b946ee8`](https://github.com/AgentsKit-io/code-review/commit/b946ee8212b819fc5a540e23fad82e8ded5f0e97) Thanks [@noxcode-factory](https://github.com/apps/noxcode-factory)! - feat: pin the measured version. The reviewer benchmark report now records the measured `candidateVersion` and the labelled dataset's `datasetSha256`, and `scripts/check-version-pin.mjs` (with `checkVersionPin()`) rejects a pin that is `latest`, a tag or a range, that differs from the measured version, that comes from a report that is not `PASS`, or that was measured on another dataset (RF-09).
+
+- [#360](https://github.com/AgentsKit-io/code-review/pull/360) [`a3db09d`](https://github.com/AgentsKit-io/code-review/commit/a3db09dd1df7f6129043906a2b3cb561fabf5148) Thanks [@noxcode-factory](https://github.com/apps/noxcode-factory)! - Add the reviewer benchmark: a 38-PR labelled dataset of real AgentsKit-io PRs, scoring and entry criterion (bugs found, false positives, cost, latency) against the line's incumbent reviewer, `scripts/run-reviewer-benchmark.mjs` to run it each release, and the `agentskit-shadow-review` wrapper for the line's shadow mode. The first run is `BLOCKED` (incumbent not reachable), so the switch stays off.
+
+- [#389](https://github.com/AgentsKit-io/code-review/pull/389) [`39af4c1`](https://github.com/AgentsKit-io/code-review/commit/39af4c10a0bcfa2501fd81b531d711e0ffcf7cdf) Thanks [@noxcode-factory](https://github.com/apps/noxcode-factory)! - New `agentskit-incumbent-review <owner/repo> <number>` command (`mvp:RF-03`): the incumbent line reviewer as an executable for `run-reviewer-benchmark --incumbent-cmd`. It prints `{"findings":[{file,line,title}],"costUsd"}` and exits non-zero on any failure, so an errored PR is never scored as clean.
+
+- [#383](https://github.com/AgentsKit-io/code-review/pull/383) [`6b12f50`](https://github.com/AgentsKit-io/code-review/commit/6b12f50e7c4d7db664ee2048e7f7830e51a062ee) Thanks [@noxcode-factory](https://github.com/apps/noxcode-factory)! - New `agentskit-line-review` command (`mvp:RF-10`) decides the factory line's review stage with Code Review and fails closed. It decides only when the shipped benchmark report is `PASS`. A failed or incomplete review never approves: it falls back to the incumbent, or blocks with `AGENTSKIT_LINE_ON_FAILURE=block`. With `AGENTSKIT_LINE_RECORD` every decision is appended to a log.
+
+- [#375](https://github.com/AgentsKit-io/code-review/pull/375) [`9838674`](https://github.com/AgentsKit-io/code-review/commit/98386746f87d363e3c67ba795886f05602d55e14) Thanks [@noxcode-factory](https://github.com/apps/noxcode-factory)! - Reviewer benchmark: report p90 latency and accept `--stage-timeout-ms` so the candidate must finish every PR within the line's review-stage time (RF-05).
+
+### Patch Changes
+
+- [#353](https://github.com/AgentsKit-io/code-review/pull/353) [`2b63e9b`](https://github.com/AgentsKit-io/code-review/commit/2b63e9bb5cdb5fe6de60e710c8454dce35cc7720) Thanks [@EmersonBraun](https://github.com/EmersonBraun)! - Update the optional `@agentskit/doc-bridge` dependency to ^2.5.0.
+
+- [#376](https://github.com/AgentsKit-io/code-review/pull/376) [`fee22c6`](https://github.com/AgentsKit-io/code-review/commit/fee22c6b706adca97e4ff1e9d063a3d8e4374d5d) Thanks [@noxcode-factory](https://github.com/apps/noxcode-factory)! - Reviewer benchmark report now shows bugs and false positives of both reviewers per PR and in total, with the counting rule and reproduction commands (`mvp:RF-02`).
+
+- [#390](https://github.com/AgentsKit-io/code-review/pull/390) [`0294fad`](https://github.com/AgentsKit-io/code-review/commit/0294fad3d831c2f97172e2f8845aeb7e697326ae) Thanks [@noxcode-factory](https://github.com/apps/noxcode-factory)! - Reviewer benchmark records input and output tokens of both reviewers and prices them with one versioned per-model table (`quality/benchmark/prices.json`); a completed PR with no measured cost blocks the report instead of showing zero (`mvp:RF-04`).
+
 ## 0.32.5
 
 ### Patch Changes
@@ -49,17 +71,16 @@
 ### Minor Changes
 
 - [#284](https://github.com/AgentsKit-io/code-review/pull/284) [`7aba7df`](https://github.com/AgentsKit-io/code-review/commit/7aba7df4021eefc98cea7809f8050fcab4a7f7a9) Thanks [@EmersonBraun](https://github.com/EmersonBraun)! - Migrate from zod v3 to zod v4, and drop `zod-to-json-schema` in favor of zod v4's native `z.toJSONSchema()`. `zod-to-json-schema@3.25.2` declares zod v4 support in its peer dependencies, but its published types still import `zod/v3` internally — passing it a native v4 schema fails to typecheck, so bumping the library alone doesn't work; the dependency has to go.
-  
+
   This surfaced a real, pre-existing fragility during the migration: every structured tool-call schema in `agents/code-review/agent.ts` (`submit_batched_findings`, `submit_verdicts`, etc.) relied on `zod-to-json-schema`'s implicit default of `additionalProperties: false` for every `z.object()`, strict or not. `z.toJSONSchema()` only sets that when a schema is explicitly `.strict()`. Every one of those schemas is now `.strict()` by name, and a new test (`test/tool-schema-order.test.mjs`) locks `additionalProperties: false` in at every nesting level of the real tool-call schemas sent to providers, so this can't silently regress again.
-  
+
   Other consequences of the migration:
-  
   - `generateConfigSchema()` (the CLI's `--config-schema` output) keeps its `$schema: "http://json-schema.org/draft-07/schema#"` value via `z.toJSONSchema`'s `target: 'draft-7'` option, and keeps the `AgentsKitCodeReviewConfig` name via `.meta({ title })` instead of the old library's `name` option — the output is now a flat schema instead of a `$ref`-wrapped `definitions` entry, which is a JSON Schema shape change for anything that inspected that wrapper specifically (nothing in this repo did).
   - `z.record(valueSchema)` calls became `z.record(z.string(), valueSchema)` (zod v4 requires an explicit key schema) across `campaign-store.ts`, `campaign-reducer.ts`, and `review-config.ts`.
   - `.strict().default({})` on optional config sections in `public-config.ts` became `.strict().prefault({})` — zod v4's `.default()` now requires the already-resolved output shape as its argument, while `.prefault()` keeps the old "apply `{}` then let nested field defaults fill in" behavior.
   - A custom `z.ZodError` issue was being re-added via `context.addIssue(issue)` in `campaign-runner.ts` with the full upstream issue object; zod v4's `addIssue` expects its own narrower shape, so this now rebuilds `{ code: 'custom', message, path }` explicitly.
   - A CLI error-message check in `review-config.ts` matched zod v3's exact default message text for a `too_small` violation; zod v4 reworded that message, so the check now matches on the structured `issue.code`/`issue.minimum` instead of English text.
-  
+
   Full test suite (311 tests, one new) and the full local `check` gate pass.
 
 ## 0.31.0

@@ -7,7 +7,7 @@
     "name": "AgentsKit Code Review",
     "root": "."
   },
-  "contentHash": "9178418124e706b8c847c1769669a869138b938a1dd9d0da30c272aadb8d3dfd",
+  "contentHash": "3abb36c474daef0cbc46f7eccb8928c906ac1f488d160fbbed54ba2abc7597be",
   "artifacts": {
     "index": ".doc-bridge/index.json",
     "llmsTxt": "llms.txt"
